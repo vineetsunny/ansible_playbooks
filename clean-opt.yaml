@@ -679,7 +679,10 @@
 
     - name: Report that housekeeping is not required
       ansible.builtin.debug:
-        msg: >-
-          {{ target_fs }} usage is {{ usage_before }}%, which does not exceed
-          the {{ threshold }}% threshold. No housekeeping was performed.
+        msg:
+          - "Filesystem: {{ target_fs }}"
+          - "Usage: {{ usage_before }}%"
+          - "Threshold: {{ threshold }}%"
+          - "Execution result: {{ target_fs }} usage is {{ usage_before }}%, which is below the {{ threshold }}% threshold. No housekeeping was performed."
+          - "Exit code: 0"
       when: usage_before | int < threshold | int
