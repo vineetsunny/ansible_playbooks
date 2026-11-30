@@ -102,10 +102,10 @@ msg:
   - 'Usage before: 99%'
   - 'Usage after: 76%'
   - 'Threshold: 75%'
-  - 'Result: FILESYSTEM_UTILIZATION_UNCHANGED'
+  - 'Result: FILESYSTEM_UTILIZATION_ABOVE_THRESHOLD'
   - >-
-    Execution result: Filesystem utilization remains unchanged after
-    housekeeping.
+    Execution result: Filesystem utilization remains high despite the completion
+    of housekeeping activities. Further action is required to reduce disk usage.
   - 'Exit code: 2'
 ```
 ***3. Utilization is above threshold***
