@@ -172,7 +172,7 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 ## Case 4. Target Directory Not Present
 
-***1. Removed the /opt directory***
+***1. Removed the /opt directory or unmount and rename directory***
 
 ```bash
 df -h
