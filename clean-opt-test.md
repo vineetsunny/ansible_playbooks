@@ -50,7 +50,7 @@ echo "Test files created."
 
 
 
-## Case 1. Disk utilization more than 75%
+## Case 1. Disk utilization more than 75% (Exit Code 1)
 ***1. Higher disk utilization***
 
 df -h /opt
@@ -85,42 +85,35 @@ Filesystem      Size  Used Avail Use% Mounted on
 /dev/sda1        10G  230M  9.8G   3% /opt
 ```
 
-## Case 2. Utilization is high, files are present but not meeting conditions
+## Case 2. Utilization is still high (>75%) after housekeeping performed.(Exit code 2)
 
 ***1. High disk utilization***
 
 ```bash
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        10G  9.3G  730M  93% /opt
+/dev/sda1        30G   30G  337M  99% /opt
 ```
 
-***2. No matching files found for deletion***
+***2. Housekeeping performed, usage still high***
 
 ```bash
-TASK [Report final result] *****************************************************  
-4:40:55 PM
-
-ok: [linux-test] => {
-    "msg": [
-        "Filesystem: /opt",
-        "Usage before: 93%",
-        "Usage after: 93%",
-        "Threshold: 75%",
-        "Result: FILESYSTEM_UTILIZATION_UNCHANGED",
-        "Execution result: Filesystem utilization remains unchanged after housekeeping.",
-        "Exit code: 2",
-        "Candidate report: /var/tmp/findfiles.txt",
-        "Execution log: /var/log/housekeeping-psd-task.log"
-    ]
-}
-
+msg:
+  - 'Filesystem: /opt'
+  - 'Usage before: 99%'
+  - 'Usage after: 76%'
+  - 'Threshold: 75%'
+  - 'Result: FILESYSTEM_UTILIZATION_UNCHANGED'
+  - >-
+    Execution result: Filesystem utilization remains unchanged after
+    housekeeping.
+  - 'Exit code: 2'
 ```
-***3. Utilization is still above (same)***
+***3. Utilization is above threshold***
 
 ```bash
 df -h /opt
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/sda1        10G  9.3G  730M  93% /opt
+/dev/sda1        30G   23G  7.4G  76% /opt
 ```
 
 
