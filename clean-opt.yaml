@@ -616,7 +616,7 @@
           {%- if (housekeeping_candidates | length == 0) and (housekeeping_compress_candidates | length == 0) -%}
             NO_ELIGIBLE_FILES
           {%- elif after >= thresh -%}
-            FILESYSTEM_UTILIZATION_UNCHANGED
+            FILESYSTEM_UTILIZATION_ABOVE_THRESHOLD
           {%- else -%}
             HOUSEKEEPING_PERFORMED
           {%- endif -%}
@@ -636,7 +636,7 @@
           {%- if (housekeeping_candidates | length == 0) and (housekeeping_compress_candidates | length == 0) -%}
             No eligible files found for housekeeping.
           {%- elif after >= thresh -%}
-            Filesystem utilization remains unchanged after housekeeping.
+            Filesystem utilization remains high despite the completion of housekeeping activities. Further action is required to reduce disk usage.
           {%- else -%}
             Housekeeping performed.
           {%- endif -%}
