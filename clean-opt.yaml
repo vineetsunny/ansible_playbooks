@@ -161,7 +161,7 @@
         path: "{{ item }}"
       loop: "{{ patrol_search_paths }}"
       register: patrol_path_stats
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Build list of existing Patrol directories
       ansible.builtin.set_fact:
@@ -174,7 +174,7 @@
             | map(attribute='item')
             | list
           }}
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Find eligible Patrol log files
       ansible.builtin.find:
@@ -193,14 +193,14 @@
       loop: "{{ existing_patrol_paths | default([]) }}"
       register: patrol_files
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - existing_patrol_paths | default([]) | length > 0
 
     - name: Check Control-M directory
       ansible.builtin.stat:
         path: "/opt/controlm"
       register: controlm_dir_stat
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Find eligible Control-M files
       ansible.builtin.find:
@@ -213,7 +213,7 @@
         age_stamp: mtime
       register: controlm_files
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - controlm_dir_stat.stat.isdir | default(false)
 
     - name: Find WAS server log directories
@@ -225,7 +225,7 @@
         patterns:
           - "logs"
       register: was_log_dirs
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
       failed_when: false
 
     - name: Save WAS log directory list
@@ -237,7 +237,7 @@
             | map(attribute='path')
             | list
           }}
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Find old WAS log archives
       ansible.builtin.find:
@@ -253,7 +253,7 @@
       loop: "{{ was_log_dirs_list | default([]) }}"
       register: was_archives
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - was_log_dirs_list | default([]) | length > 0
 
     - name: Find older WAS logs eligible for compression
@@ -275,7 +275,7 @@
       loop: "{{ was_log_dirs_list | default([]) }}"
       register: was_compress_files
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - was_log_dirs_list | default([]) | length > 0
 
     - name: Check optional VCS debug directories
@@ -283,7 +283,7 @@
         path: "{{ item }}"
       loop: "{{ vcs_debug_paths }}"
       register: vcs_path_stats
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Build list of existing VCS debug directories
       ansible.builtin.set_fact:
@@ -296,7 +296,7 @@
             | map(attribute='item')
             | list
           }}
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Find old VCS debug files
       ansible.builtin.find:
@@ -308,7 +308,7 @@
       loop: "{{ existing_vcs_paths | default([]) }}"
       register: vcs_files
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - existing_vcs_paths | default([]) | length > 0
 
     - name: Build housekeeping candidate lists
@@ -339,7 +339,7 @@
             | selectattr('files', 'defined')
             | map(attribute='files') | flatten | list
           }}
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Combine deletion candidates
       ansible.builtin.set_fact:
@@ -350,7 +350,7 @@
             + controlm_candidates
             + vcs_candidates
           }}
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Write housekeeping candidate report
       ansible.builtin.copy:
@@ -401,7 +401,7 @@
       args:
         executable: /bin/bash
       changed_when: true
-      when: usage_before | int > threshold
+      when: usage_before | int >= threshold | int
 
     - name: Stop before modifying files when housekeeping is disabled
       ansible.builtin.debug:
@@ -409,7 +409,7 @@
           Discovery-only mode. No files will be deleted or compressed.
           Review {{ find_file_list }} before setting housekeeping_enabled=true.
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - not housekeeping_enabled | bool
 
     - name: Warn when no eligible files were found
@@ -419,7 +419,7 @@
           Review {{ find_file_list }}, the directory paths, filename patterns,
           and file ages. No files will be modified.
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
         - housekeeping_candidates | length == 0
         - housekeeping_compress_candidates | length == 0
@@ -430,7 +430,7 @@
         housekeeping_exit_code: 3
         housekeeping_exit_message: "No eligible files found for housekeeping."
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
         - housekeeping_candidates | length == 0
         - housekeeping_compress_candidates | length == 0
@@ -504,7 +504,7 @@
       changed_when: "'COMPRESSED:' in (stdout | default(''))"
       failed_when: (rc | default(0) | int) != 0
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
         - housekeeping_compress_candidates | length > 0
 
@@ -554,7 +554,7 @@
       changed_when: "'DELETED:' in (stdout | default(''))"
       failed_when: (rc | default(0) | int) != 0
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
         - housekeeping_candidates | length > 0
 
@@ -569,9 +569,9 @@
       loop_control:
         label: "{{ item.item.path | default('unknown') }}"
       when:
-         - housekeeping_enabled | bool
-         - delete_results.results is defined
-         
+        - housekeeping_enabled | bool
+        - delete_results.results is defined
+
     - name: Log compression and deletion outcomes
       ansible.builtin.shell: |
         echo "Housekeeping actions completed at $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> {{ log_file | quote }}
@@ -579,7 +579,7 @@
         executable: /bin/bash
       changed_when: false
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
         - (compress_results.results | default([]) | length > 0) or
           (delete_results.results | default([]) | length > 0)
@@ -593,7 +593,7 @@
       register: df_after
       changed_when: false
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
 
     - name: Set final filesystem usage percentage
@@ -605,52 +605,43 @@
             | int
           }}
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
 
     - name: Determine final housekeeping status and exit code
       ansible.builtin.set_fact:
         housekeeping_status: >-
-          {{
-            'NO_ELIGIBLE_FILES'
-            if (
-              housekeeping_candidates | length == 0
-              and housekeeping_compress_candidates | length == 0
-            )
-            else (
-              'FILESYSTEM_UTILIZATION_UNCHANGED'
-              if usage_after | int == usage_before | int
-              else 'HOUSEKEEPING_PERFORMED'
-            )
-          }}
+          {%- set after = usage_after | int -%}
+          {%- set thresh = threshold | int -%}
+          {%- if (housekeeping_candidates | length == 0) and (housekeeping_compress_candidates | length == 0) -%}
+            NO_ELIGIBLE_FILES
+          {%- elif after >= thresh -%}
+            FILESYSTEM_UTILIZATION_UNCHANGED
+          {%- else -%}
+            HOUSEKEEPING_PERFORMED
+          {%- endif -%}
         housekeeping_exit_code: >-
-          {{
+          {%- set after = usage_after | int -%}
+          {%- set thresh = threshold | int -%}
+          {%- if (housekeeping_candidates | length == 0) and (housekeeping_compress_candidates | length == 0) -%}
             3
-            if (
-              housekeeping_candidates | length == 0
-              and housekeeping_compress_candidates | length == 0
-            )
-            else (
-              2
-              if usage_after | int == usage_before | int
-              else 1
-            )
-          }}
+          {%- elif after >= thresh -%}
+            2
+          {%- else -%}
+            1
+          {%- endif -%}
         housekeeping_exit_message: >-
-          {{
-            'No eligible files found for housekeeping.'
-            if (
-              housekeeping_candidates | length == 0
-              and housekeeping_compress_candidates | length == 0
-            )
-            else (
-              'Filesystem utilization remains unchanged after housekeeping.'
-              if usage_after | int == usage_before | int
-              else 'Housekeeping performed.'
-            )
-          }}
+          {%- set after = usage_after | int -%}
+          {%- set thresh = threshold | int -%}
+          {%- if (housekeeping_candidates | length == 0) and (housekeeping_compress_candidates | length == 0) -%}
+            No eligible files found for housekeeping.
+          {%- elif after >= thresh -%}
+            Filesystem utilization remains unchanged after housekeeping.
+          {%- else -%}
+            Housekeeping performed.
+          {%- endif -%}
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
 
     - name: Log final filesystem usage and status
@@ -667,7 +658,7 @@
         executable: /bin/bash
       changed_when: true
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
 
     - name: Report final result
@@ -683,7 +674,7 @@
           - "Candidate report: {{ find_file_list }}"
           - "Execution log: {{ log_file }}"
       when:
-        - usage_before | int > threshold
+        - usage_before | int >= threshold | int
         - housekeeping_enabled | bool
 
     - name: Report that housekeeping is not required
@@ -691,4 +682,4 @@
         msg: >-
           {{ target_fs }} usage is {{ usage_before }}%, which does not exceed
           the {{ threshold }}% threshold. No housekeeping was performed.
-      when: usage_before | int <= threshold
+      when: usage_before | int < threshold | int
