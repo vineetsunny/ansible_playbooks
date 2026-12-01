@@ -37,7 +37,7 @@
 # =============================================================================
 
 - name: Housekeeping of /tmp filesystem on Linux systems
-  hosts: 
+  hosts: linux-test
   become: true
   gather_facts: true
 
