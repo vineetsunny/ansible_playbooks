@@ -40,7 +40,7 @@
 
 ---
 - name: Production housekeeping for /var/tmp
-  hosts: 
+  hosts: linux-test
   become: true
   gather_facts: true
   serial: 1
